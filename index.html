@@ -83,13 +83,34 @@ input{width:100%;font:600 20px var(--bd);padding:10px 12px;border:2px solid #1d1
 .ph:nth-child(odd){transform:rotate(-.8deg)}.ph:nth-child(even){transform:rotate(.8deg)}
 .fun{margin-top:24px;background:#fff;color:#1d1d1b;padding:16px 18px;box-shadow:5px 5px 0 #1d1d1b}
 .fun mark{background:var(--yellow);font-weight:600;padding:0 4px}
+
+/* adaptif HP / tablet / laptop */
+.screen{min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+img{max-width:100%}
+.main{min-width:0;overflow-wrap:break-word}
+@media (max-width:480px){
+  .strip{width:56px}.strip span{font-size:36px}
+  .main{padding:20px 16px}
+  h1{font-size:clamp(26px,9vw,40px)}
+  .names{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+}
+@media (min-width:900px){
+  #s1 .main{max-width:860px;margin:auto}
+  #sm .mem{width:min(100%,960px)}
+  .wall{grid-template-columns:repeat(2,1fr);align-items:start}
+}
+@media (max-height:500px) and (orientation:landscape){
+  h1{font-size:30px}.main{padding:16px 24px}.strip span{font-size:36px}
+}
+#snd{position:fixed;right:12px;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:48px;height:48px;border-radius:50%;background:#fff;color:#1d1d1b;border:2px solid #1d1d1b;font-size:22px;cursor:pointer}
+.foot{margin-bottom:48px}
 </style>
 </head>
 <body>
 <section class="screen on" id="s1">
  <div class="strip" aria-hidden="true"><span>嗨你好！</span></div>
  <div class="main">
-  <h1><span class="bar">Hi there!</span><br><span style="color:#1d1d1b">We hope this<br>book gives<br>you something!</span></h1>
+  <h1><span class="bar">Hi there!</span><br><span style="color:#1d1d1b">We hope<br>our gift<br>gives you<br>something!</span></h1>
   <p class="sub">Who are you?</p>
   <ul class="names" id="names"></ul>
   <div class="score box" id="codeBox" hidden>
@@ -172,6 +193,22 @@ document.querySelectorAll('[data-home]').forEach(h=>h.onclick=()=>{
   document.querySelectorAll('#names button').forEach(x=>x.setAttribute('aria-pressed','false'));show('s1')});
 $('bkL').onclick=()=>show('sm');$('toL').onclick=toLetters;
 $('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);
+</script>
+<audio id="bgm" src="memories.mp3" loop preload="auto"></audio>
+<button id="snd" type="button" aria-label="Play music">▶</button>
+<script>
+(()=>{
+  const bgm=document.getElementById('bgm'),btn=document.getElementById('snd');
+  const ev=['click','touchend','keydown'];
+  const stop=()=>ev.forEach(e=>document.removeEventListener(e,first,true));
+  const play=()=>bgm.play().then(stop).catch(()=>{});
+  function first(e){if(!btn.contains(e.target))play()}
+  bgm.onplay=()=>{btn.textContent='❚❚';btn.setAttribute('aria-label','Pause music')};
+  bgm.onpause=()=>{btn.textContent='▶';btn.setAttribute('aria-label','Play music')};
+  btn.onclick=()=>{stop();bgm.paused?play():bgm.pause()};
+  ev.forEach(e=>document.addEventListener(e,first,true));
+  play();
+})();
 </script>
 </body>
 </html>
