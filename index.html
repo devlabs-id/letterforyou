@@ -104,6 +104,8 @@ img{max-width:100%}
 }
 #snd{position:fixed;right:12px;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:48px;height:48px;border-radius:50%;background:#fff;color:#1d1d1b;border:2px solid #1d1d1b;font-size:22px;cursor:pointer}
 .foot{margin-bottom:48px}
+#hint{position:fixed;right:68px;bottom:0;margin-bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:20;background:#1d1d1b;color:#fff;font:600 14px var(--bd);padding:8px 12px;border-radius:18px;pointer-events:none}
+#hint[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -194,7 +196,8 @@ document.querySelectorAll('[data-home]').forEach(h=>h.onclick=()=>{
 $('bkL').onclick=()=>show('sm');$('toL').onclick=toLetters;
 $('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);
 </script>
-<audio id="bgm" src="Maroon%205%20-%20Memories%20(Lyrics).mp3" loop preload="auto"></audio>
+<audio id="bgm" loop preload="auto"><source src="Maroon%205%20-%20Memories%20(Lyrics).mp3" type="audio/mpeg"><source src="memories.mp3" type="audio/mpeg"></audio>
+<span id="hint">Tap to play our song ♫</span>
 <button id="snd" type="button" aria-label="Play music">▶</button>
 <script>
 (()=>{
@@ -203,9 +206,12 @@ $('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);
   const stop=()=>ev.forEach(e=>document.removeEventListener(e,first,true));
   const play=()=>bgm.play().then(stop).catch(()=>{});
   function first(e){if(!btn.contains(e.target))play()}
-  bgm.onplay=()=>{btn.textContent='❚❚';btn.setAttribute('aria-label','Pause music')};
+  bgm.onplay=()=>{document.getElementById('hint').hidden=true;btn.textContent='❚❚';btn.setAttribute('aria-label','Pause music')};
   bgm.onpause=()=>{btn.textContent='▶';btn.setAttribute('aria-label','Play music')};
   btn.onclick=()=>{stop();bgm.paused?play():bgm.pause()};
+  bgm.querySelector('source:last-of-type').addEventListener('error',()=>{
+    btn.textContent='!';document.getElementById('hint').hidden=true;btn.onclick=()=>{btn.style.cssText='width:auto;border-radius:24px;padding:0 14px;font-size:15px';btn.textContent='File lagu tidak ditemukan'};
+  });
   ev.forEach(e=>document.addEventListener(e,first,true));
   play();
 })();
